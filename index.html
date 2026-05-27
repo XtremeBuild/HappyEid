@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eid Mubarak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9953a;
+    --gold-light: #e8c97a;
+    --gold-pale: #f5e8c0;
+    --cream: #fdf6e8;
+    --deep: #1a1008;
+    --text: #3a2a10;
+    --muted: #8a6a30;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  .stars-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Moon */
+  .moon {
+    position: fixed;
+    top: 60px;
+    right: 80px;
+    width: 90px;
+    height: 90px;
+    z-index: 1;
+    animation: moonGlow 4s ease-in-out infinite;
+  }
+
+  @keyframes moonGlow {
+    0%, 100% { filter: drop-shadow(0 0 18px #e8c97a88); }
+    50% { filter: drop-shadow(0 0 38px #e8c97acc); }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    z-index: 2;
+  }
+
+  .lanterns {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .lantern {
+    position: absolute;
+    top: -10px;
+    animation: swing 6s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  .lantern:nth-child(1) { left: 5%; animation-delay: 0s; }
+  .lantern:nth-child(2) { left: 20%; animation-delay: -2s; }
+  .lantern:nth-child(3) { right: 18%; animation-delay: -1s; }
+  .lantern:nth-child(4) { right: 4%; animation-delay: -3s; }
+
+  @keyframes swing {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(8deg); }
+  }
+
+  .greeting-pre {
+    font-size: clamp(13px, 2vw, 16px);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.3s;
+  }
+
+  .greeting-main {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 10vw, 110px);
+    font-weight: 700;
+    color: var(--deep);
+    line-height: 0.95;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.6s;
+  }
+
+  .greeting-main span {
+    display: block;
+    color: var(--gold);
+    font-style: italic;
+    font-size: 0.65em;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.9s;
+  }
+  .divider-line {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold));
+  }
+  .divider-line.rev { background: linear-gradient(to left, transparent, var(--gold)); }
+  .divider-star { color: var(--gold); font-size: 20px; }
+
+  .message {
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.9;
+    text-align: center;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.2s;
+  }
+
+  .arabic {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    color: var(--gold);
+    text-align: center;
+    margin-top: 40px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.5s;
+    font-style: italic;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2.2s;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .scroll-hint .chevron {
+    width: 20px;
+    height: 20px;
+    border-right: 1.5px solid var(--gold);
+    border-bottom: 1.5px solid var(--gold);
+    transform: rotate(45deg);
+    animation: bounce 1.5s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%, 100% { transform: rotate(45deg) translateY(0); } 50% { transform: rotate(45deg) translateY(5px); } }
+
+  /* Ornament section */
+  .ornament-strip {
+    position: relative;
+    z-index: 2;
+    background: var(--deep);
+    padding: 60px 24px;
+    overflow: hidden;
+  }
+
+  .ornament-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(201,149,58,0.04) 20px,
+      rgba(201,149,58,0.04) 40px
+    );
+  }
+
+  .ornament-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 48px;
+    text-align: center;
+    position: relative;
+  }
+
+  .blessing-card {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.7s ease;
+  }
+  .blessing-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .blessing-icon {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .blessing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .blessing-text {
+    font-size: 15px;
+    color: rgba(232, 201, 122, 0.55);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* Personal note section */
+  .note-section {
+    position: relative;
+    z-index: 2;
+    padding: 100px 24px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .note-card {
+    max-width: 640px;
+    width: 100%;
+    border: 1px solid var(--gold-pale);
+    padding: 56px 48px;
+    text-align: center;
+    position: relative;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  .note-card::before, .note-card::after {
+    content: '✦';
+    position: absolute;
+    color: var(--gold);
+    font-size: 20px;
+  }
+  .note-card::before { top: -12px; left: 50%; transform: translateX(-50%); background: var(--cream); padding: 0 16px; }
+  .note-card::after { bottom: -12px; left: 50%; transform: translateX(-50%); background: var(--cream); padding: 0 16px; }
+
+  .note-label {
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .note-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 26px);
+    font-style: italic;
+    line-height: 1.8;
+    color: var(--deep);
+    font-weight: 400;
+  }
+
+  .note-sig {
+    margin-top: 36px;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  /* Footer */
+  .footer {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 48px 24px;
+    border-top: 1px solid var(--gold-pale);
+  }
+
+  .footer-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--gold);
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+
+  .footer-sub {
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Decorative top/bottom borders */
+  .geo-border {
+    height: 6px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--gold) 0px, var(--gold) 10px,
+      transparent 10px, transparent 16px,
+      var(--gold-light) 16px, var(--gold-light) 22px,
+      transparent 22px, transparent 28px
+    );
+    position: relative;
+    z-index: 3;
+  }
+</style>
+</head>
+<body>
+
+<div class="geo-border"></div>
+
+<canvas class="stars-canvas" id="stars"></canvas>
+
+<!-- Moon SVG -->
+<div class="moon">
+  <svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="45" cy="45" r="36" fill="#f5e8c0" opacity="0.15"/>
+    <path d="M55 15 A32 32 0 1 0 55 75 A22 22 0 1 1 55 15" fill="#e8c97a"/>
+    <circle cx="68" cy="22" r="3" fill="#f5e8c0" opacity="0.6"/>
+    <polygon points="72,14 74,20 80,20 75,24 77,30 72,26 67,30 69,24 64,20 70,20" fill="#e8c97a"/>
+  </svg>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="lanterns">
+    <!-- Lantern 1 -->
+    <svg class="lantern" width="40" height="80" viewBox="0 0 40 80">
+      <line x1="20" y1="0" x2="20" y2="12" stroke="#c9953a" stroke-width="1.5"/>
+      <rect x="8" y="12" width="24" height="38" rx="5" fill="#c9953a" opacity="0.85"/>
+      <rect x="11" y="16" width="18" height="30" rx="3" fill="#f5c842" opacity="0.35"/>
+      <rect x="8" y="12" width="24" height="4" rx="2" fill="#a07020"/>
+      <rect x="8" y="46" width="24" height="4" rx="2" fill="#a07020"/>
+      <line x1="16" y1="50" x2="14" y2="62" stroke="#c9953a" stroke-width="1"/>
+      <line x1="20" y1="50" x2="20" y2="64" stroke="#c9953a" stroke-width="1"/>
+      <line x1="24" y1="50" x2="26" y2="62" stroke="#c9953a" stroke-width="1"/>
+    </svg>
+    <!-- Lantern 2 -->
+    <svg class="lantern" width="32" height="66" viewBox="0 0 32 66">
+      <line x1="16" y1="0" x2="16" y2="10" stroke="#e8a020" stroke-width="1.5"/>
+      <rect x="5" y="10" width="22" height="32" rx="4" fill="#e8a020" opacity="0.8"/>
+      <rect x="8" y="14" width="16" height="24" rx="3" fill="#fcd060" opacity="0.3"/>
+      <rect x="5" y="10" width="22" height="3" rx="1.5" fill="#b07010"/>
+      <rect x="5" y="39" width="22" height="3" rx="1.5" fill="#b07010"/>
+      <line x1="12" y1="42" x2="10" y2="52" stroke="#e8a020" stroke-width="1"/>
+      <line x1="16" y1="42" x2="16" y2="54" stroke="#e8a020" stroke-width="1"/>
+      <line x1="20" y1="42" x2="22" y2="52" stroke="#e8a020" stroke-width="1"/>
+    </svg>
+    <!-- Lantern 3 -->
+    <svg class="lantern" width="36" height="72" viewBox="0 0 36 72">
+      <line x1="18" y1="0" x2="18" y2="11" stroke="#d4a030" stroke-width="1.5"/>
+      <rect x="6" y="11" width="24" height="36" rx="5" fill="#d4a030" opacity="0.88"/>
+      <rect x="9" y="15" width="18" height="28" rx="3" fill="#fce87a" opacity="0.28"/>
+      <rect x="6" y="11" width="24" height="4" rx="2" fill="#9a7010"/>
+      <rect x="6" y="43" width="24" height="4" rx="2" fill="#9a7010"/>
+      <line x1="14" y1="47" x2="12" y2="58" stroke="#d4a030" stroke-width="1"/>
+      <line x1="18" y1="47" x2="18" y2="60" stroke="#d4a030" stroke-width="1"/>
+      <line x1="22" y1="47" x2="24" y2="58" stroke="#d4a030" stroke-width="1"/>
+    </svg>
+    <!-- Lantern 4 -->
+    <svg class="lantern" width="30" height="62" viewBox="0 0 30 62">
+      <line x1="15" y1="0" x2="15" y2="9" stroke="#c08828" stroke-width="1.5"/>
+      <rect x="4" y="9" width="22" height="30" rx="4" fill="#c08828" opacity="0.82"/>
+      <rect x="7" y="13" width="16" height="22" rx="3" fill="#f5d060" opacity="0.3"/>
+      <rect x="4" y="9" width="22" height="3" rx="1.5" fill="#8a6015"/>
+      <rect x="4" y="36" width="22" height="3" rx="1.5" fill="#8a6015"/>
+      <line x1="11" y1="39" x2="9" y2="49" stroke="#c08828" stroke-width="1"/>
+      <line x1="15" y1="39" x2="15" y2="51" stroke="#c08828" stroke-width="1"/>
+      <line x1="19" y1="39" x2="21" y2="49" stroke="#c08828" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <p class="greeting-pre">For Areebah — wishing you a blessed</p>
+  <h1 class="greeting-main">
+    Eid<br>
+    <span>Mubarak</span>
+  </h1>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-star">✦</span>
+    <div class="divider-line rev"></div>
+  </div>
+
+  <p class="message">
+    May this Eid fill your heart with joy,<br>
+    your home with warmth, and your life<br>
+    with every blessing you deserve.
+  </p>
+
+  <p class="arabic">عيد مبارك</p>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="chevron"></div>
+  </div>
+</section>
+
+<!-- Blessings strip -->
+<div class="ornament-strip">
+  <div class="ornament-inner">
+    <div class="blessing-card">
+      <span class="blessing-icon">🌙</span>
+      <div class="blessing-title">Peace</div>
+      <div class="blessing-text">May tranquility and serenity grace every corner of your life</div>
+    </div>
+    <div class="blessing-card">
+      <span class="blessing-icon">✨</span>
+      <div class="blessing-title">Joy</div>
+      <div class="blessing-text">May laughter and happiness fill each and every one of your days</div>
+    </div>
+    <div class="blessing-card">
+      <span class="blessing-icon">🌸</span>
+      <div class="blessing-title">Blessings</div>
+      <div class="blessing-text">May this Eid shower you with countless gifts and grace</div>
+    </div>
+    <div class="blessing-card">
+      <span class="blessing-icon">💛</span>
+      <div class="blessing-title">Love</div>
+      <div class="blessing-text">May love surround you always, from those who cherish you most</div>
+    </div>
+  </div>
+</div>
+
+<!-- Personal note -->
+<section class="note-section">
+  <div class="note-card">
+    <p class="note-label">A note for you</p>
+    <p class="note-text">
+      Areebah, on this beautiful occasion, I just want you to know how much you mean to me.
+      You make every celebration more special simply by being in it.
+      Eid Mubarak, my love — here's to many more together.
+    </p>
+    <p class="note-sig">— with all my love 🌙</p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <p class="footer-main">Eid Mubarak</p>
+  <p class="footer-sub">May this Eid bring you everything you've prayed for</p>
+</footer>
+
+<div class="geo-border"></div>
+
+<script>
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = document.body.scrollHeight;
+  generateStars();
+}
+
+function generateStars() {
+  stars = [];
+  const count = Math.floor((canvas.width * canvas.height) / 6000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.4 + 0.2,
+      alpha: Math.random() * 0.6 + 0.1,
+      speed: Math.random() * 0.008 + 0.002,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function drawStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const s of stars) {
+    const a = s.alpha * (0.6 + 0.4 * Math.sin(t * s.speed + s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201, 149, 58, ${a})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+
+resize();
+window.addEventListener('resize', resize);
+requestAnimationFrame(drawStars);
+
+// Scroll reveal for blessing cards
+const cards = document.querySelectorAll('.blessing-card');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 150);
+    }
+  });
+}, { threshold: 0.2 });
+cards.forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
